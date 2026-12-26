@@ -130,6 +130,15 @@ input[type=text]{font:inherit;padding:10px 12px;border:1.5px solid var(--line);b
   .brand h1{font-size:1.3em}
 }
 @media (prefers-reduced-motion:reduce){.prog i{transition:none}}
+.exq{border-top:1px dashed var(--line);padding-top:14px;min-width:0}
+.exq p{margin:0 0 8px;font-family:var(--math);line-height:2.1}
+fieldset{border:0;padding:0;margin:0;min-width:0}
+.pickrow{display:flex;gap:10px;align-items:center;border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-family:var(--math);cursor:pointer;min-width:0}
+.tfrow{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:6px 0}
+.tfrow>span:first-child{font-family:var(--math);line-height:2.1;min-width:0}
+.right{background:var(--good-bg);border-color:var(--good)!important}
+.wrong{background:var(--bad-bg);border-color:var(--bad)!important}
+.sol{margin-top:8px;font-family:var(--math);line-height:2.1}
 .limitrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .limitrow .note{margin:0}
 select{font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);width:max-content}
@@ -161,6 +170,17 @@ select{font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radiu
         <p>Nhập tên, chọn các dạng muốn thi. Đúng +1 điểm, sai −2 điểm và chuỗi về 0. Trả lời đúng 20 câu liên tiếp để thắng.</p>
       </div>
       <button class="btn primary" id="btnChallenge" type="button">Vào thử thách</button>
+    </section>
+    <section class="challenge">
+      <div>
+        <h2>Ôn tập chương: đề 3 phần</h2>
+        <p>12 câu trắc nghiệm, 4 câu đúng/sai, 6 câu trả lời ngắn (có 2 câu thực tế). Thang điểm 10.</p>
+      </div>
+      <div class="tools">
+        <label for="examNo">Chọn đề</label>
+        <select id="examNo"></select>
+        <button class="btn primary" id="btnExam" type="button">Làm đề</button>
+      </div>
     </section>
     <section class="board" id="board" hidden>
       <h2>Bảng vinh danh trên máy này</h2>
@@ -210,6 +230,14 @@ select{font:inherit;padding:8px 12px;border:1.5px solid var(--line);border-radiu
       <div class="figure" id="figure"></div>
       <div class="nextrow"><button class="btn primary" id="btnNext" type="button">Câu tiếp theo ➔</button></div>
     </div>
+  </section>
+
+  <!-- EXAM -->
+  <section id="exam" class="panel" hidden>
+    <div class="bar"><h2 style="margin:0" id="examTitle" tabindex="-1"></h2><button class="btn ghost" id="btnExamExit" type="button">Thoát</button></div>
+    <p class="verdict" id="examScore" role="status"></p>
+    <div id="examBody" style="display:flex;flex-direction:column;gap:16px"></div>
+    <div class="row"><button class="btn primary" id="btnSubmit" type="button">Nộp bài</button><button class="btn" id="btnRedo" type="button" hidden>Làm lại đề này</button></div>
   </section>
 
   <!-- RESULT -->
@@ -528,6 +556,101 @@ function build(spec){
   return{...spec,opts,ans:opts.indexOf(spec.correct)};
 }
 function makeQ(type){return build(pick(GEN[type])())}
+/* ---- Ôn tập chương: đề 3 phần ---- */
+const PS=(a,b)=>`(${a}; ${b})`;
+const cross=(u,v)=>u[0]*v[1]-u[1]*v[0];
+const dot=(u,v)=>u[0]*v[0]+u[1]*v[1];
+const st=(f,real,fake,why)=>{const ok=Math.random()<.5;return{t:f(ok?real:fake),ok,why}};
+const tri=()=>{const t=pick(TRI);return[t[0]*sg(),t[1]*sg()]};
+const r1=x=>Math.round(x*10)/10;
+const vn=x=>N(x).replace('.',',');
+
+const TF=[
+()=>{ /* hai vectơ */
+  const a=tri(),b=[nz(-5,5),nz(-5,5)],s=add(a,b),r=Math.hypot(...a),d=dot(a,b),k=pick([-3,-2,2,3]),c=[k*a[0],k*a[1]];
+  return{stem:`Trong mặt phẳng Oxy, cho ${V('a')} = ${P(...a)} và ${V('b')} = ${P(...b)}.`,items:[
+    st(x=>`${V('a')} + ${V('b')} = ${x}`,P(...s),P(...sub(a,b)),`${V('a')} + ${V('b')} = ${P(...s)}.`),
+    st(x=>`|${V('a')}| = ${x}`,r,r+pick([-1,1]),`|${V('a')}| = √(${PR(a[0])}² + ${PR(a[1])}²) = ${r}.`),
+    st(x=>`${V('a')} · ${V('b')} = ${x}`,N(d),N(d+nz(-4,4)),`${V('a')} · ${V('b')} = ${N(d)}.`),
+    st(x=>`${V('a')} cùng phương với ${V('c')} = ${x}`,P(...c),P(c[0]+1,c[1]),`${V('c')} cùng phương ${V('a')} ⇔ ${V('c')} = k${V('a')}; vectơ ${P(...c)} = ${N(k)}${V('a')}.`)]};
+},
+()=>{ /* tam giác: trung điểm, trọng tâm, hình bình hành */
+  let A,B,C,G;do{A=rp(5);B=rp(5);G=rp(3);C=[3*G[0]-A[0]-B[0],3*G[1]-A[1]-B[1]]}while(!cross(sub(B,A),sub(C,A)));
+  const u=sub(B,A),D=sub(add(A,C),B),M=add(B,C);
+  return{stem:`Trong mặt phẳng Oxy, cho tam giác ABC có ${PT('A',A)}, ${PT('B',B)}, ${PT('C',C)}.`,items:[
+    st(x=>`${V('AB')} = ${x}`,P(...u),P(-u[0],-u[1]),`${V('AB')} = ${P(...u)}.`),
+    st(x=>`Trung điểm của BC là M${x}`,PS(frac(M[0],2),frac(M[1],2)),PS(frac(M[0]+2,2),frac(M[1],2)),`M = ${PS(frac(M[0],2),frac(M[1],2))}.`),
+    st(x=>`Trọng tâm của tam giác ABC là G${x}`,P(...G),P(G[0]+nz(-2,2),G[1]),`G = ${P(...G)}.`),
+    st(x=>`ABCD là hình bình hành khi D${x}`,P(...D),P(...sub(add(B,C),A)),`${V('AB')} = ${V('DC')} ⇒ D = A + C − B = ${P(...D)}.`)]};
+},
+()=>{ /* tích vô hướng, tam giác vuông */
+  const A=rp(4),u=[nz(-4,4),nz(-4,4)];let v;
+  if(Math.random()<.5){const k=pick([-2,-1,1,2]);v=[-k*u[1],k*u[0]]}else do{v=[nz(-5,5),nz(-5,5)]}while(!cross(u,v));
+  const B=add(A,u),C=add(A,v),d=dot(u,v),w=sub(C,B),s=dot(w,w),E=add(B,u);
+  return{stem:`Trong mặt phẳng Oxy, cho ba điểm ${PT('A',A)}, ${PT('B',B)}, ${PT('C',C)}.`,items:[
+    st(x=>`${V('AB')} · ${V('AC')} = ${x}`,N(d),N(d+nz(-4,4)),`${V('AB')} = ${P(...u)}, ${V('AC')} = ${P(...v)}, tích vô hướng bằng ${N(d)}.`),
+    st(x=>`BC = ${x}`,sq(s),sq(s+pick([1,2,3,4])),`BC = √${s} = ${sq(s)}.`),
+    {t:`Tam giác ABC vuông tại A.`,ok:d===0,why:`${V('AB')} · ${V('AC')} = ${N(d)} ${d===0?'= 0 nên vuông tại A':'≠ 0 nên không vuông tại A'}.`},
+    st(x=>`Điểm E thỏa ${V('AE')} = 2${V('AB')} là E${x}`,P(...E),P(E[0]+1,E[1]-1),`E = A + 2${V('AB')} = ${P(...E)}.`)]};
+},
+()=>{ /* thực tế: hợp lực */
+  const a=tri();let b;do{b=rp(6)}while(!add(a,b)[0]&&!add(a,b)[1]);
+  const F=add(a,b),r=Math.hypot(...a),k=ri(2,6),w=a[0]*k,F1=`${V('F')}<sub>1</sub>`,F2=`${V('F')}<sub>2</sub>`;
+  return{stem:`Một vật đặt tại gốc O của hệ trục Oxy (đơn vị độ dài: mét) chịu hai lực ${F1} = ${P(...a)} (N) và ${F2} = ${P(...b)} (N).`,items:[
+    st(x=>`Hợp lực của hai lực là ${V('F')} = ${x}`,P(...F),P(...sub(a,b)),`${V('F')} = ${F1} + ${F2} = ${P(...F)}.`),
+    st(x=>`Độ lớn của lực ${F1} bằng ${x} N`,r,r+pick([-1,2]),`|${F1}| = ${r} N.`),
+    st(x=>`Khi vật đi từ O đến K(${k}; 0), công của lực ${F1} bằng ${x} J`,N(w),N(w+nz(-5,5)),`A = ${F1} · ${V('OK')} = ${PR(a[0])} · ${k} = ${N(w)} J.`),
+    st(x=>`Lực ${V('F')}<sub>3</sub> giữ vật cân bằng là ${x}`,P(-F[0],-F[1]),P(...F),`Cân bằng khi ${V('F')}<sub>3</sub> = −(${F1} + ${F2}) = ${P(-F[0],-F[1])}.`)]};
+}];
+
+const SA=[
+()=>{const A=rp(5),d=tri(),B=add(A,d),r=Math.hypot(...d);
+  return{t:`Cho ${PT('A',A)} và ${PT('B',B)}. Tính độ dài đoạn thẳng AB.`,ans:r,why:`${V('AB')} = ${P(...d)} ⇒ AB = ${r}.`}},
+()=>{const r=pick([1,2,-1,-2]),s=nz(-3,3),m=nz(-5,5),a=[r*s,-s*m];
+  return{t:`Cho ${V('a')} = ${P(...a)} và ${V('b')} = (m; ${N(r)}). Tìm m để hai vectơ vuông góc.`,ans:m,why:`${PR(a[0])}m + ${PR(a[1])} · ${PR(r)} = 0 ⇔ m = ${N(m)}.`}},
+()=>{let A,B,C;do{A=rp(5);B=rp(5);C=rp(5)}while(!cross(sub(B,A),sub(C,A)));const D=sub(add(A,C),B);
+  return{t:`Cho ${PT('A',A)}, ${PT('B',B)}, ${PT('C',C)}. Điểm D(x; y) thỏa ABCD là hình bình hành. Tính x + y.`,ans:D[0]+D[1],why:`D = A + C − B = ${P(...D)} ⇒ x + y = ${N(D[0]+D[1])}.`}},
+()=>{const s=ri(1,4)*sg(),a=Math.random()<.5?[s,0]:[0,s],t=ri(1,3),b=[t*sg(),t*sg()],g=Math.round(Math.acos(dot(a,b)/Math.hypot(...a)/Math.hypot(...b))*180/Math.PI);
+  return{t:`Cho ${V('a')} = ${P(...a)} và ${V('b')} = ${P(...b)}. Góc giữa hai vectơ bằng bao nhiêu độ?`,ans:g,why:`cos(${V('a')}, ${V('b')}) = ${g===45?'√2/2':'−√2/2'} ⇒ góc bằng ${g}°.`}},
+()=>{const m=nz(-4,4),p=nz(-4,4),q=nz(-4,4),A=[m+p,q],B=[m-p,-q];
+  return{t:`Cho ${PT('A',A)} và ${PT('B',B)}. Điểm M trên trục Ox cách đều A và B có hoành độ bằng bao nhiêu?`,ans:m,why:`M(x; 0), MA² = MB² ⇔ (x − ${PR(A[0])})² + ${PR(q)}² = (x − ${PR(B[0])})² + ${PR(-q)}² ⇔ x = ${N(m)}.`}},
+()=>{const A=rp(4),d=[nz(-3,3),nz(-3,3)],B=add(A,d),k=pick([2,3,-1,-2]),C=[A[0]+k*d[0],A[1]+k*d[1]];
+  return{t:`Cho ${PT('A',A)}, ${PT('B',B)}, C(${N(C[0])}; m). Tìm m để ba điểm A, B, C thẳng hàng.`,ans:C[1],why:`${V('AC')} = ${N(k)}${V('AB')} ⇒ m = ${N(C[1])}.`}}
+];
+
+const ONE='Làm tròn kết quả đến hàng phần mười.';
+const REAL=[
+()=>{const a=[nz(-9,9),nz(-9,9)];let b;do{b=rp(9)}while(!add(a,b)[0]&&!add(a,b)[1]);const F=add(a,b),r=r1(Math.hypot(...F));
+  return{t:`Hai người cùng kéo một thùng hàng với hai lực ${V('F')}<sub>1</sub> = ${P(...a)}, ${V('F')}<sub>2</sub> = ${P(...b)} (đơn vị: chục N). Độ lớn hợp lực bằng bao nhiêu chục N? ${ONE}`,ans:r,why:`${V('F')} = ${P(...F)} ⇒ |${V('F')}| = √${dot(F,F)} ≈ ${vn(r)}.`}},
+()=>{const A=[ri(1,9),ri(1,9)],v=[ri(2,9),ri(2,9)],h=ri(2,4),B=[A[0]+h*v[0],A[1]+h*v[1]],r=r1(Math.hypot(...B));
+  return{t:`Cảng đặt tại gốc O (đơn vị: km). Lúc đầu tàu ở ${PT('A',A)}, chạy thẳng đều với vận tốc ${V('v')} = ${P(...v)} (km/h). Sau ${h} giờ tàu cách cảng bao nhiêu km? ${ONE}`,ans:r,why:`Vị trí mới: ${P(...B)}. Khoảng cách √${dot(B,B)} ≈ ${vn(r)} km.`}},
+()=>{const F=[ri(5,20),ri(2,12)],d=[ri(4,15),ri(0,3)],w=dot(F,d);
+  return{t:`Một xe đẩy được kéo bởi lực ${V('F')} = ${P(...F)} (N) và di chuyển từ O đến ${PT('B',d)} (đơn vị: m). Tính công của lực (J).`,ans:w,why:`A = ${V('F')} · ${V('OB')} = ${F[0]} · ${d[0]} + ${F[1]} · ${d[1]} = ${w} J.`}},
+()=>{const A=rp(8),d=[nz(-8,8),nz(-8,8)],B=add(A,d),r=r1(10*Math.hypot(...d));
+  return{t:`Trên bản đồ Oxy, 1 đơn vị ứng với 10 km. Hai thị trấn ở ${PT('M',A)} và ${PT('N',B)}. Khoảng cách đường chim bay giữa chúng là bao nhiêu km? ${ONE}`,ans:r,why:`MN = 10 · √${dot(d,d)} ≈ ${vn(r)} km.`}}
+];
+
+/* cùng số đề thì ra cùng nội dung trên mọi máy */
+function seeded(seed,fn){
+  const old=Math.random;let a=seed*2654435761>>>0;
+  Math.random=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+  try{return fn()}finally{Math.random=old}
+}
+const makeExam=no=>seeded(no,()=>({
+  mc:[1,2,3,4,5,6].flatMap(t=>shuffle(GEN[t]).slice(0,2).map(g=>build(g()))),
+  tf:shuffle(TF).map(g=>g()),
+  sa:shuffle([...shuffle(SA).slice(0,4),...shuffle(REAL).slice(0,2)]).map(g=>g())
+}));
+const readNum=s=>{s=String(s).trim().replace(/−/g,'-').replace(',','.');return /^-?\d+(\.\d+)?$/.test(s)?+s:NaN};
+const TFPTS=[0,.1,.25,.5,1];
+/* ans: {mc:[chỉ số], tf:[[true/false]], sa:[chuỗi]} */
+function grade(ex,ans){
+  const mc=ex.mc.filter((q,i)=>ans.mc[i]===q.ans).length*.25;
+  const tf=ex.tf.reduce((s,q,i)=>s+TFPTS[q.items.filter((it,j)=>ans.tf[i][j]===it.ok).length],0);
+  const sa=ex.sa.filter((q,i)=>readNum(ans.sa[i])===q.ans).length*.5;
+  const f=x=>Math.round(x*100)/100;
+  return{mc:f(mc),tf:f(tf),sa:f(sa),total:f(mc+tf+sa)};
+}
 //GEN>
 
 const TOPICS=[
@@ -549,7 +672,7 @@ const S={mode:'practice',type:1,types:[1,2,3,4,5,6],q:null,done:false,score:0,st
 const WIN=20;
 
 function show(id){
-  for(const s of ['home','setup','quiz','result'])$('#'+s).hidden=s!==id;
+  for(const s of ['home','setup','quiz','exam','result'])$('#'+s).hidden=s!==id;
   window.scrollTo(0,0);
   if(id==='home')renderBoard();
 }
@@ -600,12 +723,17 @@ function renderStats(){
     :`<span class="chip">Đúng: <b>${S.ok}/${S.total}</b></span><span class="chip">Chuỗi: <b>${S.streak}</b></span><span class="chip">Câu: <b>${idx}/${max}</b></span>`;
   $('#prog').style.width=((S.mode==='challenge'?S.streak/WIN:S.total/S.limit)*100)+'%';
 }
+function bagQ(type){
+  if(S.bagRun!==S.seen){S.bag={};S.bagRun=S.seen}
+  if(!S.bag[type]||!S.bag[type].length)S.bag[type]=shuffle(GEN[type].map((_,i)=>i));
+  return build(GEN[type][S.bag[type].pop()]());
+}
 function nextQ(){
   let q=null,type=0;
   while(!q){
     const c=candTypes();if(!c.length)break;
     type=pick(c);
-    for(let i=0;i<250;i++){const x=makeQ(type);if(!S.seen.has(sigOf(x))){q=x;break}}
+    for(let i=0;i<250;i++){const x=bagQ(type);if(!S.seen.has(sigOf(x))){q=x;break}}
     if(!q)S.dead[type]=true;
   }
   if(!q)return S.mode==='challenge'?finish(false):finishPractice();
@@ -671,8 +799,10 @@ function finish(win){
 }
 
 /* figure */
+let figN=0;
 function drawFig(f){
   if(!f)return '';
+  const n=++figN;
   const X=[0],Y=[0];
   (f.pts||[]).forEach(p=>{X.push(p[1]);Y.push(p[2])});
   (f.vecs||[]).forEach(v=>{X.push(v.a[0],v.b[0]);Y.push(v.a[1],v.b[1])});
@@ -687,12 +817,12 @@ function drawFig(f){
   for(let j=Math.ceil(y0/step)*step;j<=y1;j+=step){g+=`<line class="g-grid" x1="0" y1="${sy(j)}" x2="${W}" y2="${sy(j)}"/>`;if(j!==0)tk+=`<text class="g-tick" x="${+sx(0)-4}" y="${+sy(j)+3}" text-anchor="end">${N(j)}</text>`}
   const ax=`<line class="g-axis" x1="0" y1="${sy(0)}" x2="${W}" y2="${sy(0)}"/><line class="g-axis" x1="${sx(0)}" y1="0" x2="${sx(0)}" y2="${W}"/>
     <text class="g-tick" x="${W-8}" y="${+sy(0)-5}">x</text><text class="g-tick" x="${+sx(0)+5}" y="9">y</text><text class="g-tick" x="${+sx(0)-9}" y="${+sy(0)+11}">O</text>`;
-  const mk=[0,1,2].map(c=>`<marker id="ah${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk${c}" d="M0 0L10 5L0 10z"/></marker>`).join('');
+  const mk=[0,1,2].map(c=>`<marker id="ah${n}_${c}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="mk${c}" d="M0 0L10 5L0 10z"/></marker>`).join('');
   let poly='';
   if(f.poly&&f.poly.length)poly=`<polyline class="g-poly" points="${f.poly.map(p=>sx(p[0])+','+sy(p[1])).join(' ')}"/>`;
   const vs=(f.vecs||[]).map(v=>{
     const mx=(+sx(v.a[0])+ +sx(v.b[0]))/2,my=(+sy(v.a[1])+ +sy(v.b[1]))/2;
-    return `<line class="g-v${v.c}" x1="${sx(v.a[0])}" y1="${sy(v.a[1])}" x2="${sx(v.b[0])}" y2="${sy(v.b[1])}" marker-end="url(#ah${v.c})"/><text class="g-txt" x="${mx+5}" y="${my-5}">${v.l}</text>`;
+    return `<line class="g-v${v.c}" x1="${sx(v.a[0])}" y1="${sy(v.a[1])}" x2="${sx(v.b[0])}" y2="${sy(v.b[1])}" marker-end="url(#ah${n}_${v.c})"/><text class="g-txt" x="${mx+5}" y="${my-5}">${v.l}</text>`;
   }).join('');
   const ps=(f.pts||[]).map(p=>`<circle class="g-pt" cx="${sx(p[1])}" cy="${sy(p[2])}" r="3.5"/><text class="g-txt" x="${+sx(p[1])+6}" y="${+sy(p[2])-6}">${p[0]}</text>`).join('');
   return `<svg viewBox="0 0 ${W} ${W}" role="img" aria-label="Hình minh họa trên hệ trục Oxy"><defs>${mk}</defs>${g}${ax}${tk}${poly}${vs}${ps}</svg>`;
@@ -723,6 +853,62 @@ document.addEventListener('keydown',e=>{
   if(!S.done&&k in m&&m[k]<4)answer(m[k]);
   else if(S.done&&(k==='enter')){e.preventDefault();onNext()}
 });
+
+/* ôn tập chương */
+let EX=null,exNo=1,exDone=false;
+const radio=(name,val,label,cls)=>`<label class="${cls}"><input type="radio" name="${name}" value="${val}"><span>${label}</span></label>`;
+function startExam(no){
+  exNo=no;exDone=false;EX=makeExam(no);
+  const mc=EX.mc.map((q,i)=>`<fieldset class="exq" id="mc${i}"><p><b>Câu ${i+1}.</b> ${q.t}</p><div class="opts">${q.opts.map((o,k)=>radio('mc'+i,k,`<b>${'ABCD'[k]}.</b> ${o}`,'pickrow')).join('')}</div></fieldset>`).join('');
+  const tf=EX.tf.map((q,i)=>`<div class="exq"><p><b>Câu ${i+1}.</b> ${q.stem}</p>${q.items.map((it,j)=>`<fieldset class="tfrow" id="tf${i}_${j}"><span><b>${'abcd'[j]})</b> ${it.t}</span><span class="row">${radio(`tf${i}_${j}`,1,'Đúng','pickrow')}${radio(`tf${i}_${j}`,0,'Sai','pickrow')}</span></fieldset>`).join('')}</div>`).join('');
+  const sa=EX.sa.map((q,i)=>`<div class="exq" id="sa${i}"><p><label for="in${i}"><b>Câu ${i+1}.</b> ${q.t}</label></p><input type="text" id="in${i}" autocomplete="off" placeholder="Nhập đáp số"></div>`).join('');
+  $('#examTitle').textContent=`Đề ôn tập số ${no}`;
+  $('#examBody').innerHTML=`<h3>Phần I. Trắc nghiệm 4 phương án (3 điểm)</h3>${mc}<h3>Phần II. Đúng – Sai (4 điểm)</h3><p class="note">Mỗi câu: đúng 1 ý được 0,1 điểm; 2 ý 0,25; 3 ý 0,5; 4 ý 1 điểm.</p>${tf}<h3>Phần III. Trả lời ngắn (3 điểm)</h3>${sa}`;
+  $('#examScore').textContent='';
+  $('#btnSubmit').hidden=false;$('#btnRedo').hidden=true;
+  show('exam');
+}
+const chosen=name=>{const e=document.querySelector(`input[name="${name}"]:checked`);return e?+e.value:null};
+const readAns=()=>({
+  mc:EX.mc.map((q,i)=>chosen('mc'+i)),
+  tf:EX.tf.map((q,i)=>q.items.map((it,j)=>{const v=chosen(`tf${i}_${j}`);return v===null?null:!!v})),
+  sa:EX.sa.map((q,i)=>$('#in'+i).value)
+});
+const sol=(el,ok,html)=>el.insertAdjacentHTML('beforeend',`<div class="sol"><b>${ok?'✓ Đúng.':'✕ Chưa đúng.'}</b> ${html}</div>`);
+function submitExam(){
+  const a=readAns();
+  const blank=a.mc.filter(x=>x===null).length+a.tf.flat().filter(x=>x===null).length+a.sa.filter(x=>!x.trim()).length;
+  if(blank&&!confirm(`Còn ${blank} câu/ý chưa trả lời. Vẫn nộp bài?`))return;
+  exDone=true;
+  EX.mc.forEach((q,i)=>{
+    const box=$('#mc'+i),rows=box.querySelectorAll('.pickrow');
+    rows[q.ans].classList.add('right');
+    if(a.mc[i]!==null&&a.mc[i]!==q.ans)rows[a.mc[i]].classList.add('wrong');
+    sol(box,a.mc[i]===q.ans,`Đáp án ${'ABCD'[q.ans]}. ${q.why}<div class="figure">${drawFig(q.fig)}</div>`);
+  });
+  EX.tf.forEach((q,i)=>q.items.forEach((it,j)=>{
+    const box=$(`#tf${i}_${j}`),ok=a.tf[i][j]===it.ok;
+    box.classList.add(ok?'right':'wrong');
+    sol(box,ok,`Đáp án: ${it.ok?'Đúng':'Sai'}. ${it.why}`);
+  }));
+  EX.sa.forEach((q,i)=>{
+    const ok=readNum(a.sa[i])===q.ans;
+    $('#in'+i).classList.add(ok?'right':'wrong');
+    sol($('#sa'+i),ok,`Đáp số: ${vn(q.ans)}. ${q.why}`);
+  });
+  document.querySelectorAll('#examBody input').forEach(e=>e.disabled=true);
+  const g=grade(EX,a);
+  $('#examScore').textContent=`Điểm: ${vn(g.total)}/10 (Phần I: ${vn(g.mc)} · Phần II: ${vn(g.tf)} · Phần III: ${vn(g.sa)})`;
+  $('#btnSubmit').hidden=true;$('#btnRedo').hidden=false;
+  $('#examTitle').focus();window.scrollTo(0,0);
+}
+const dirty=()=>!exDone&&!!document.querySelector('#exam:not([hidden]) input:checked, #exam:not([hidden]) input[type=text]:not(:placeholder-shown)');
+$('#examNo').innerHTML=Array.from({length:10},(_,i)=>`<option value="${i+1}">Đề ${i+1}</option>`).join('');
+$('#btnExam').onclick=()=>startExam(+$('#examNo').value);
+$('#btnSubmit').onclick=submitExam;
+$('#btnRedo').onclick=()=>startExam(exNo);
+$('#btnExamExit').onclick=()=>{if(!dirty()||confirm('Bài chưa nộp sẽ bị mất. Thoát?'))show('home')};
+window.addEventListener('beforeunload',e=>{if(dirty()){e.preventDefault();e.returnValue=''}});
 
 function setLimit(v){v=+v||10;store.set(LIMKEY,v);$('#limitHome').value=v;$('#limitSetup').value=v}
 $('#limitHome').onchange=e=>setLimit(e.target.value);
